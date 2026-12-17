@@ -11,7 +11,9 @@ export function Dashboard() {
   const { user, company, obligations } = useApp()
   if (!company) return null
 
-  const open = obligations.filter((o) => o.status !== 'DONE' && o.dueDate)
+  const open = obligations
+    .filter((o) => o.status !== 'DONE' && o.dueDate)
+    .sort((a, b) => a.dueDate!.localeCompare(b.dueDate!))
   const overdue = open.filter((o) => o.status === 'OVERDUE' || daysUntil(o.dueDate!) < 0)
   const next30 = open.filter((o) => daysUntil(o.dueDate!) >= 0 && daysUntil(o.dueDate!) <= 30)
   const gaps = obligations.filter((o) => o.status === 'NOT_COVERED')
@@ -56,8 +58,8 @@ export function Dashboard() {
           <section className="block">
             <h2>Para no perder de vista</h2>
             <ul className="facts">
-              <li><span className="facts__n">{next30.length}</span> plazos en 30 días</li>
-              <li><span className="facts__n">{missingDates.length}</span> documentos sin fecha de caducidad</li>
+              <li><span className="facts__n">{next30.length}</span> {next30.length === 1 ? 'plazo' : 'plazos'} en 30 días</li>
+              <li><span className="facts__n">{missingDates.length}</span> {missingDates.length === 1 ? 'documento' : 'documentos'} sin fecha de caducidad</li>
               <li><span className="facts__n">{obligations.filter(isOngoing).length}</span> obligaciones permanentes</li>
             </ul>
             {missingDates.length > 0 && <Link className="button" to="/documentos">Añadir fechas de caducidad</Link>}

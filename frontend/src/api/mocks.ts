@@ -104,7 +104,8 @@ const clinicRows: Row[] = [
 ]
 
 const barRows: Row[] = [
-  TGSS('2026-11', '2026-12-31', 'OVERDUE'),
+  TGSS('2026-10', '2026-11-30', 'OVERDUE'),
+  TGSS('2026-11', '2026-12-31'),
   ['AEAT_303', 'IVA trimestral (modelo 303)', 'AEAT', 'STATE', 'QUARTERLY', '2026-Q4', '2027-02-01'],
   ['AEAT_390', 'Resumen anual de IVA (modelo 390)', 'AEAT', 'STATE', 'YEARLY', '2026', '2027-02-01'],
   AEAT('AEAT_111', 'Retenciones de trabajadores y profesionales (modelo 111)', '2026-Q4', '2027-01-20'),
