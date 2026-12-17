@@ -1,6 +1,6 @@
 # Aldía · compliance-platform
 
-Motor de obligaciones para pymes y autónomos en España. A partir del perfil de una empresa calcula qué tiene que presentar, cuándo vence y qué documentos caducan, sin necesidad de gestoría para saberlo. Es una plataforma horizontal que se especializa por sector con **sector packs** (YAML). El primer sector son las clínicas sanitarias pequeñas.
+Motor de obligaciones para pymes y autónomos en España. A partir del perfil de una empresa calcula qué tiene que presentar, cuándo vence y qué documentos caducan, sin necesidad de gestoría para saberlo. Es una plataforma multisector que se especializa con **sector packs** (YAML): hoy hay talleres de automoción, reformas y construcción, hostelería y clínicas, además de las obligaciones comunes. Cada cliente entra con su login y solo ve su empresa; el equipo de Aldía gestiona a todos los clientes desde la zona de administración.
 
 - Por qué esta idea y este stack: [`docs/decisiones/consejo-ideas.md`](docs/decisiones/consejo-ideas.md)
 - Arquitectura (hexagonal + microservicios): [`docs/arquitectura.md`](docs/arquitectura.md)
@@ -14,7 +14,7 @@ libs/platform-security       Spring Security + Keycloak (JWT → roles y tenant)
 services/gateway             Spring Cloud Gateway MVC: entrada única, CORS, rutas
 services/company-service     empresas y su perfil (JPA, JSONB)
 services/compliance-service  motor: reglas versionadas, evaluación, calendario (JDBC, daterange, JSONB)
-sector-packs/                COMMON-ES, SANIDAD-CLINICAS, HOSTELERIA
+sector-packs/                COMMON-ES, TALLER-AUTOMOCION, REFORMAS-CONSTRUCCION, HOSTELERIA, SANIDAD-CLINICAS
 frontend/                    React + Vite + TypeScript (funciona con datos de ejemplo sin backend)
 infra/                       docker-compose (Postgres + Keycloak), realm, init de bases de datos
 ```
@@ -37,7 +37,8 @@ cd frontend && cp .env.example .env && npm install && npm run dev
 ```
 
 - Frontend: http://localhost:5173. Con `VITE_USE_MOCKS=true` no necesita backend.
-- Keycloak: http://localhost:8180 (admin/admin). Usuario de prueba: `demo@clinica.test` / `demo`.
+- Keycloak: http://localhost:8180 (admin/admin).
+- Usuarios de prueba (contraseña `demo`): `lucia@tallerruiz.test` (administra su empresa), `pablo@tallerruiz.test` (solo consulta), `admin@aldia.test` (administración de Aldía).
 - Swagger de cada servicio: `http://localhost:808{1,2}/swagger-ui.html`
 
 ## Añadir un sector

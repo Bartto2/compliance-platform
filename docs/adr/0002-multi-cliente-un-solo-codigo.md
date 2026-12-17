@@ -29,5 +29,6 @@ La plataforma va a tener muchos clientes de sectores distintos, y nosotros neces
 
 ## Consecuencias
 - Nuevo servicio **tenant-service** (backoffice): alta y baja de tenants, plan, packs activos, flags, branding y un panel para `platform-admin`. Crea en Keycloak el grupo con su `tenant_id`.
-- Los tenants pueden ser de tres tipos: empresa suelta, gestoría o colegio (con muchas empresas dentro) y cliente dedicado.
+- El usuario final es una empresa: entra con su login y solo ve la suya, sin selector. La vista de muchas empresas es de la administración de Aldía (`platform-admin`) y, más adelante, del profesional asociado (`partner-professional`) para los clientes que atienda.
+- Las gestorías y colegios son un canal de venta (pueden revender con su marca), no un tipo de usuario final con selector.
 - Hay que aislar los datos con Row Level Security por `tenant_id` antes de tener clientes reales.

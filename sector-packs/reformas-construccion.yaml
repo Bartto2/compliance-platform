@@ -1,0 +1,50 @@
+# Empresas de reformas y construcción que trabajan como contratistas o subcontratistas.
+code: REFORMAS-CONSTRUCCION
+name: Reformas y construcción
+version: 0.1.0
+extendsPacks: [COMMON-ES]
+coveredMunicipalities: []
+attributes:
+  subcontrata:     { type: boolean, label: "Subcontrato o trabajo como subcontrata en obras" }
+  genera_rcd:      { type: boolean, label: "Genero residuos de obra (escombros)" }
+
+rules:
+  - code: OBR_REA
+    scope: REGIONAL
+    authority: AUTORIDAD_LABORAL
+    title: Inscripción en el Registro de Empresas Acreditadas (REA) y renovación cada 3 años
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: ON_EXPIRY
+        condition: { attr: subcontrata, op: eq, value: true }
+        legalRef: Ley 32/2006 de subcontratación; RD 1109/2007
+
+  - code: OBR_LIBRO_SUBCONTRATACION
+    scope: STATE
+    authority: AUTORIDAD_LABORAL
+    title: Libro de subcontratación en cada obra
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: { attr: subcontrata, op: eq, value: true }
+        legalRef: Ley 32/2006, art. 8
+
+  - code: OBR_FORMACION_PRL
+    scope: SECTOR
+    authority: INSPECCION_TRABAJO
+    title: Formación específica en prevención del sector y Tarjeta Profesional de la Construcción
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 1 }
+        legalRef: Convenio General del Sector de la Construcción
+
+  - code: OBR_RESIDUOS_RCD
+    scope: REGIONAL
+    authority: CONSEJERIA_MEDIO_AMBIENTE
+    title: Plan y entrega de residuos de construcción y demolición a gestor autorizado
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: { attr: genera_rcd, op: eq, value: true }
+        legalRef: RD 105/2008

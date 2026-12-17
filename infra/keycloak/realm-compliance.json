@@ -1,25 +1,67 @@
 {
   "realm": "compliance",
-  "displayName": "Compliance Platform",
+  "displayName": "Aldía",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
   "internationalizationEnabled": true,
-  "supportedLocales": ["es"],
+  "supportedLocales": [
+    "es"
+  ],
   "defaultLocale": "es",
   "roles": {
     "realm": [
-      { "name": "platform-admin", "description": "Equipo de la plataforma: importa sector packs y ve todos los tenants" },
-      { "name": "tenant-admin", "description": "Administra las empresas de su tenant" },
-      { "name": "tenant-user", "description": "Consulta obligaciones y marca tareas de su tenant" },
-      { "name": "partner-professional", "description": "Gestor, graduado social o técnico asociado que firma trámites" }
+      {
+        "name": "platform-admin",
+        "description": "Equipo de la plataforma: importa sector packs y ve todos los tenants"
+      },
+      {
+        "name": "tenant-admin",
+        "description": "Administra las empresas de su tenant"
+      },
+      {
+        "name": "tenant-user",
+        "description": "Consulta obligaciones y marca tareas de su tenant"
+      },
+      {
+        "name": "partner-professional",
+        "description": "Gestor, graduado social o técnico asociado que firma trámites"
+      }
     ]
   },
   "groups": [
     {
-      "name": "Clinica Demo",
-      "attributes": { "tenant_id": ["0b5c8f6e-2f3a-4c1d-9e7a-5d4b3c2a1f00"] }
+      "name": "Talleres Hermanos Ruiz SL",
+      "attributes": {
+        "tenant_id": [
+          "0b5c8f6e-2f3a-4c1d-9e7a-5d4b3c2a1f00"
+        ]
+      }
+    },
+    {
+      "name": "Reformas Norte SL",
+      "attributes": {
+        "tenant_id": [
+          "1c6d9f7a-3a4b-4d2e-8f1a-6e5d4c3b2a10"
+        ]
+      }
+    },
+    {
+      "name": "Taberna El Patio SL",
+      "attributes": {
+        "tenant_id": [
+          "2d7e0a8b-4b5c-4e3f-9a2b-7f6e5d4c3b21"
+        ]
+      }
+    },
+    {
+      "name": "Clinica Podologica Sur",
+      "attributes": {
+        "tenant_id": [
+          "3e8f1b9c-5c6d-4f40-8b3c-807f6e5d4c32"
+        ]
+      }
     }
   ],
   "clients": [
@@ -29,9 +71,16 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:5173/*"],
-      "webOrigins": ["http://localhost:5173"],
-      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:5173/*" },
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
       "protocolMappers": [
         {
           "name": "tenant_id",
@@ -53,25 +102,64 @@
   ],
   "users": [
     {
-      "username": "demo@clinica.test",
-      "email": "demo@clinica.test",
+      "username": "lucia@tallerruiz.test",
+      "email": "lucia@tallerruiz.test",
       "firstName": "Lucía",
-      "lastName": "Demo",
+      "lastName": "Ruiz",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "demo", "temporary": false }],
-      "realmRoles": ["tenant-admin", "tenant-user"],
-      "groups": ["/Clinica Demo"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "tenant-admin"
+      ],
+      "groups": [
+        "/Talleres Hermanos Ruiz SL"
+      ]
     },
     {
-      "username": "admin@plataforma.test",
-      "email": "admin@plataforma.test",
-      "firstName": "Admin",
-      "lastName": "Plataforma",
+      "username": "pablo@tallerruiz.test",
+      "email": "pablo@tallerruiz.test",
+      "firstName": "Pablo",
+      "lastName": "Martín",
       "enabled": true,
       "emailVerified": true,
-      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
-      "realmRoles": ["platform-admin"]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "tenant-user"
+      ],
+      "groups": [
+        "/Talleres Hermanos Ruiz SL"
+      ]
+    },
+    {
+      "username": "admin@aldia.test",
+      "email": "admin@aldia.test",
+      "firstName": "Equipo",
+      "lastName": "Aldía",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "platform-admin"
+      ]
     }
   ]
 }

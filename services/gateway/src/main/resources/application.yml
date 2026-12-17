@@ -31,6 +31,12 @@ spring:
                 - Path=/api/admin/sector-packs/**
               filters:
                 - StripPrefix=1
+            - id: admin-companies
+              uri: ${COMPANY_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/admin/companies/**
+              filters:
+                - StripPrefix=1
             - id: companies
               uri: ${COMPANY_SERVICE_URL:http://localhost:8081}
               predicates:

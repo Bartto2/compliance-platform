@@ -16,5 +16,8 @@ public interface CompanyRepository {
 
     List<Company> findAll(TenantId tenantId);
 
+    /** Sin filtro de tenant: solo para la administración de la plataforma. */
+    List<Company> findAllTenants();
+
     boolean existsByTaxId(TenantId tenantId, String taxId);
 }

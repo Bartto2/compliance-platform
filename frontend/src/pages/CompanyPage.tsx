@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { sectorAttributes, updateProfile } from '../api/client'
 import type { CompanyProfile, SectorAttribute } from '../api/types'
+import { canEditCompany } from '../auth/keycloak'
 import { useApp } from '../state/AppContext'
 
 const LEGAL_FORMS: Record<CompanyProfile['legalForm'], string> = {
@@ -10,7 +11,8 @@ const LEGAL_FORMS: Record<CompanyProfile['legalForm'], string> = {
 }
 
 export function CompanyPage() {
-  const { company, refresh } = useApp()
+  const { user, company, refresh } = useApp()
+  const editable = canEditCompany(user)
   const [profile, setProfile] = useState<CompanyProfile | null>(null)
   const [attributes, setAttributes] = useState<SectorAttribute[]>([])
   const [saved, setSaved] = useState(false)
@@ -42,7 +44,8 @@ export function CompanyPage() {
       </header>
 
       <form className="form" onSubmit={save}>
-        <fieldset>
+        {!editable && <p className="notice notice--info">Solo la persona que administra tu empresa puede cambiar estos datos.</p>}
+        <fieldset disabled={!editable}>
           <legend>{company.legalName}</legend>
           <label>
             <span>Forma jurídica</span>
@@ -60,7 +63,7 @@ export function CompanyPage() {
           </label>
         </fieldset>
 
-        <fieldset>
+        <fieldset disabled={!editable}>
           <legend>Tu actividad</legend>
           {attributes.map((a) => a.type === 'boolean' ? (
             <label key={a.key} className="check">
@@ -75,10 +78,12 @@ export function CompanyPage() {
           ))}
         </fieldset>
 
-        <div className="form__actions">
-          <button className="button" type="submit">Guardar y recalcular</button>
-          {saved && <span role="status">Guardado. Tus obligaciones ya están recalculadas.</span>}
-        </div>
+        {editable && (
+          <div className="form__actions">
+            <button className="button" type="submit">Guardar y recalcular</button>
+            {saved && <span role="status">Guardado. Tus obligaciones ya están recalculadas.</span>}
+          </div>
+        )}
       </form>
     </div>
   )

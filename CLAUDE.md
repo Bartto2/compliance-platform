@@ -5,9 +5,10 @@ Contexto para Claude Code. Léelo entero antes de tocar código.
 ## Qué es
 Plataforma SaaS que quita burocracia a pymes y autónomos en España. El núcleo es un **motor de obligaciones**: a partir del perfil de una empresa (forma jurídica, sector, municipio, empleados y atributos del sector) calcula qué obligaciones tiene, cuándo vencen, qué documentos caducan y qué trámites hay que preparar. Es horizontal y se especializa en cada sector con **sector packs**.
 
-- Primer sector: **clínicas sanitarias pequeñas** (podología, fisioterapia, dental). Hay que validarlo con 10–15 clínicas. Si no funciona, se pasa a hostelería.
+- **Multisector, sin un sector protagonista.** Ahora hay 5 packs: común, talleres de automoción, reformas y construcción, hostelería y clínicas sanitarias. Ningún sector es "el principal": la demo, la presentación y los textos tratan a todos por igual. (El consejo propuso empezar por clínicas; el dueño decidió el 17/12/2026 que el enfoque es multisector.)
 - La plataforma **avisa y prepara**, pero **no presenta nada sin la aprobación del cliente**. Los trámites con firma los ejecuta un profesional asociado (gestor, graduado social o técnico). Los envíos se aprueban con un botón y nunca se guarda el `.pfx` del cliente.
 - Decisión tomada en un consejo de 7 agentes. Resumen en `docs/decisiones/consejo-ideas.md`.
+- **Usuario final = una empresa.** El cliente solo ve su empresa: sin selector de empresas. La vista de todos los clientes es exclusiva de la administración de Aldía (rol `platform-admin`).
 - **Muchos clientes de muchos sectores con un solo código** (ADR 0002): nada de ramas ni repos por cliente. Lo que cambia por cliente es configuración (sector pack, overrides, plan, flags, branding). Si un cliente necesita lógica distinta: puerto + adaptador activable por tenant, en este mismo repo.
 
 ## Stack (decidido, no cambiar sin un ADR)
@@ -63,7 +64,13 @@ Modelo **M3: híbrido relacional + JSONB**. El análisis y el benchmark están e
 - Tests: unitarios del dominio con JUnit 5 y AssertJ, e integración con Testcontainers (Postgres).
 
 ## Seguridad
-- Roles del realm: `platform-admin`, `tenant-admin`, `tenant-user`, `partner-professional`.
+- Roles del realm y qué ven en el frontend:
+  - `tenant-admin`: administrador de su empresa. Ve y edita todo lo de su empresa.
+  - `tenant-user`: empleado. Solo consulta; "Datos de la empresa" aparece en modo lectura.
+  - `platform-admin`: equipo de Aldía. Zona `/admin` (Clientes y Sectores) y puede abrir el panel de cualquier cliente.
+  - `partner-professional`: profesional asociado (fase 2: cola de expedientes).
+- Usuarios de demo (contraseña `demo`): `lucia@tallerruiz.test` (tenant-admin), `pablo@tallerruiz.test` (tenant-user), `admin@aldia.test` (platform-admin).
+- Endpoints de administración bajo `/admin/**` y con `@PreAuthorize("hasRole('platform-admin')")`, en controladores separados de los del cliente.
 - Cada tenant es un **grupo de Keycloak** con el atributo `tenant_id`. El mapper de usuario lo pone en el token y `platform-security` lo expone con `CurrentTenant`.
 - El tenant sale siempre del token, nunca de la URL ni del cuerpo.
 - Datos de salud (sector clínicas) → RGPD art. 9: cifrado en reposo y sin datos de pacientes en el MVP.
@@ -78,16 +85,19 @@ Escrito sin poder compilar Java (Maven Central bloqueado en el entorno de origen
 1. `mvn verify` y corregir lo que falle (es lo primero: nada de Spring se ha compilado aún).
 2. Tests de integración con Testcontainers: `JdbcRuleCatalog` (importar packs dos veces sin duplicar) y `CompanyPersistenceAdapter`.
 3. `docker compose up` + los 3 servicios + frontend con `VITE_USE_MOCKS=false`, de extremo a extremo con Keycloak.
-4. Endpoint `GET /sector-packs/{code}/attributes` (el frontend lo simula en `api/client.ts`) y validar `company.attributes` contra ese esquema.
-5. **tenant-service (backoffice)** para `platform-admin`: alta de tenants (empresa, gestoría o colegio y dedicado), plan, packs activos, feature flags y branding en JSONB; crea el grupo en Keycloak. Mueve aquí la tabla `tenant` de company-service. Panel de gestión de todos los clientes en el frontend (ruta `/admin`, solo para el rol `platform-admin`).
-6. Row Level Security por `tenant_id` en las bases de datos de negocio.
-7. Tabla `obligation_instance`: persistir estados (DONE, IN_PROGRESS) con db-scheduler y un recálculo diario.
-8. Atributo `is_cuota_positiva` para el modelo 202 y festivos autonómicos y locales.
-9. Fase 2: document-service (fechas de caducidad; hoy el frontend las guarda en memoria), avisos por email y microservicio Python de tramitación asistida.
-10. Migrar a Spring Boot 4 (ADR 0001).
+4. Vista de administración de punta a punta: compliance-service debe aceptar a `platform-admin` sin claim `tenant_id` (hoy `CurrentTenant.get()` falla) y leer la empresa vía `/admin/companies/{id}`. Añadir también un endpoint de resumen por cliente para la cartera (hoy el frontend hace una llamada por empresa).
+5. Endpoint `GET /sector-packs/{code}/attributes` (el frontend lo simula en `api/client.ts`) y validar `company.attributes` contra ese esquema.
+6. **tenant-service (backoffice)** para `platform-admin`: alta de tenants (empresa, gestoría o colegio y dedicado), plan, packs activos, feature flags y branding en JSONB; crea el grupo en Keycloak. Mueve aquí la tabla `tenant` de company-service. Panel de gestión de todos los clientes en el frontend (ruta `/admin`, solo para el rol `platform-admin`).
+7. Row Level Security por `tenant_id` en las bases de datos de negocio.
+8. Tabla `obligation_instance`: persistir estados (DONE, IN_PROGRESS) con db-scheduler y un recálculo diario.
+9. Atributo `is_cuota_positiva` para el modelo 202 y festivos autonómicos y locales.
+10. Fase 2: document-service (fechas de caducidad; hoy el frontend las guarda en memoria), avisos por email y microservicio Python de tramitación asistida.
+11. Migrar a Spring Boot 4 (ADR 0001).
 
 ## Frontend
 - React + Vite + TS en `frontend/`. Sin librerías de componentes: el diseño es propio (ver comentario en `src/index.css`).
+- Modo demo (`VITE_USE_MOCKS=true`, por defecto): pantalla de login propia con las cuentas de `api/mocks.ts`. Con backend real el login lo pinta Keycloak (falta un tema de Keycloak con este mismo diseño).
+- La rama `figma-demo` es una copia de `frontend/` preparada para Figma (HashRouter, base relativa y scripts `.figma/make`). Se sincroniza a mano desde `frontend/` cuando cambia la demo.
 - Concepto visual: el registro administrativo. Hojas de taco para las fechas y un sello violeta (filtro SVG) para lo presentado. El violeta es el único acento: no lo uses para decorar.
 - Tipografía: Public Sans con cifras tabulares. Jerarquía con filetes, sin tarjetas con sombra.
 - Textos en español, en segunda persona y orientados a la acción ("Añadir fechas de caducidad", no "Enviar").
@@ -97,4 +107,4 @@ Escrito sin poder compilar Java (Maven Central bloqueado en el entorno de origen
 docker compose -f infra/docker-compose.yml up -d   # postgres + keycloak
 mvn -q verify
 ```
-Keycloak: http://localhost:8180 (admin/admin). Usuario de prueba: `demo@clinica.test` / `demo`.
+Keycloak: http://localhost:8180 (admin/admin). Usuarios de prueba: ver la sección Seguridad.

@@ -1,0 +1,60 @@
+# Talleres de reparación de vehículos (mecánica, electricidad, chapa y pintura).
+code: TALLER-AUTOMOCION
+name: Talleres de automoción
+version: 0.1.0
+extendsPacks: [COMMON-ES]
+coveredMunicipalities: []
+attributes:
+  genera_residuos_peligrosos: { type: boolean, label: "Genero residuos peligrosos (aceites, baterías, filtros)" }
+  tiene_extintores:           { type: boolean, label: "Tengo extintores en el taller" }
+
+rules:
+  - code: TAL_REGISTRO_INDUSTRIAL
+    scope: REGIONAL
+    authority: CONSEJERIA_INDUSTRIA
+    title: Declaración responsable e inscripción del taller en el registro industrial
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: ONE_OFF
+        condition: {}
+        legalRef: RD 455/2010 (talleres de reparación de vehículos)
+
+  - code: TAL_PRESUPUESTO_RESGUARDO
+    scope: SECTOR
+    authority: CONSUMO
+    title: Presupuesto previo, resguardo de depósito y garantía de las reparaciones
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: RD 1457/1986
+
+  - code: TAL_RESIDUOS_PELIGROSOS
+    scope: REGIONAL
+    authority: CONSEJERIA_MEDIO_AMBIENTE
+    title: Registro como productor y entrega a gestor autorizado de residuos peligrosos
+    versions:
+      - validFrom: "2022-04-10"
+        periodicity: CONTINUOUS
+        condition: { attr: genera_residuos_peligrosos, op: eq, value: true }
+        legalRef: Ley 7/2022 de residuos; RD 679/2006 (aceites usados)
+
+  - code: TAL_EXTINTORES
+    scope: STATE
+    authority: CONSEJERIA_INDUSTRIA
+    title: Mantenimiento anual de extintores por empresa mantenedora
+    versions:
+      - validFrom: "2017-12-12"
+        periodicity: ON_EXPIRY
+        condition: { attr: tiene_extintores, op: eq, value: true }
+        legalRef: RD 513/2017 (RIPCI)
+
+  - code: TAL_HOJAS_RECLAMACIONES
+    scope: REGIONAL
+    authority: CONSUMO
+    title: Hojas de reclamaciones y cartel informativo a la vista
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Normativa autonómica de consumo

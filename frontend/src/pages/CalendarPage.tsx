@@ -9,7 +9,9 @@ export function CalendarPage() {
     const d = new Date(start.getFullYear(), start.getMonth() + i, 1)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
   })
-  const dated = obligations.filter((o) => o.dueDate && (isDated(o) || o.periodicity === 'ON_EXPIRY'))
+  const dated = obligations
+    .filter((o) => o.dueDate && (isDated(o) || o.periodicity === 'ON_EXPIRY'))
+    .sort((a, b) => a.dueDate!.localeCompare(b.dueDate!))
 
   return (
     <div className="page">

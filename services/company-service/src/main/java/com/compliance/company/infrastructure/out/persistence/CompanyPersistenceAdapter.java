@@ -38,6 +38,11 @@ class CompanyPersistenceAdapter implements CompanyRepository {
     }
 
     @Override
+    public List<Company> findAllTenants() {
+        return jpa.findAllByOrderByLegalName().stream().map(CompanyPersistenceAdapter::toDomain).toList();
+    }
+
+    @Override
     public boolean existsByTaxId(TenantId tenantId, String taxId) {
         return jpa.existsByTenantIdAndTaxId(tenantId.value(), taxId);
     }

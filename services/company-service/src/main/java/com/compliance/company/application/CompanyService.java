@@ -52,4 +52,10 @@ class CompanyService implements RegisterCompanyUseCase, UpdateCompanyProfileUseC
     public List<Company> all(TenantId tenantId) {
         return companies.findAll(tenantId);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Company> allTenants() {
+        return companies.findAllTenants();
+    }
 }

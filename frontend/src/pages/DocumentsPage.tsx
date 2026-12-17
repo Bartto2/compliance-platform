@@ -25,7 +25,7 @@ export function DocumentsPage() {
               <div>
                 <p className="doc__title">{o.title}</p>
                 <p className="doc__when">
-                  {date ? `${dueLabel(date)} · caduca el ${fmt.dayMonth(date)}` : 'Sin fecha: añádela para recibir el aviso'}
+                  {!date ? 'Sin fecha: añádela para recibir el aviso' : urgent ? `${dueLabel(date)} · caduca el ${fmt.dayMonth(date)}` : `Caduca el ${fmt.dayMonth(date)} de ${date.slice(0, 4)}`}
                 </p>
               </div>
               {!o.dueDate && (

@@ -82,7 +82,7 @@ rules:
         condition: {}
         legalRef: Reglamento (UE) 2016/679, arts. 9 y 35
 
-  - code: CONSUMO_HOJAS_RECLAMACIONES
+  - code: SAN_HOJAS_RECLAMACIONES
     scope: REGIONAL
     authority: CONSUMO
     title: Hojas de reclamaciones y cartel informativo a la vista

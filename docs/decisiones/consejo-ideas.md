@@ -19,6 +19,9 @@ Siete agentes evaluaron 5 soluciones y 5 stacks: Investigador, Competencia, Test
 - Avisa y prepara sin presentar nada en nombre del cliente, así que esquiva la colaboración social y la firma técnica.
 - La ventaja competitiva es el grafo de reglas versionadas, con un margen superior al 85 %.
 
+## Cambio posterior (17/12/2026)
+El dueño decide un enfoque **multisector sin sector protagonista**. Las clínicas pasan a ser un sector más, junto a talleres, reformas y hostelería.
+
 ## Condiciones
 - Primer vertical: clínicas sanitarias pequeñas, validado con 10–15 clínicas. Si menos de un tercio pagaría, se pasa a hostelería.
 - Distribución B2B2C a través de gestorías y colegios profesionales, con un profesional asociado que firma y da soporte.

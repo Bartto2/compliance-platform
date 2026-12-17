@@ -18,9 +18,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export async function listCompanies(): Promise<Company[]> {
-  if (USE_MOCKS) return mocks.companies
-  return request<Company[]>('/companies')
+/** Empresas visibles para el usuario: la suya si es cliente; todas si es del equipo de la plataforma. */
+export async function listCompanies(asPlatformAdmin: boolean, demoCompanyId?: string): Promise<Company[]> {
+  if (USE_MOCKS) return asPlatformAdmin ? mocks.companies : mocks.companies.filter((c) => c.id === demoCompanyId)
+  return request<Company[]>(asPlatformAdmin ? '/admin/companies' : '/companies')
 }
 
 export async function listObligations(companyId: string): Promise<Obligation[]> {

@@ -13,4 +13,6 @@ interface SpringDataCompanyRepository extends JpaRepository<CompanyEntity, UUID>
     List<CompanyEntity> findByTenantIdOrderByLegalName(UUID tenantId);
 
     boolean existsByTenantIdAndTaxId(UUID tenantId, String taxId);
+
+    List<CompanyEntity> findAllByOrderByLegalName();
 }
