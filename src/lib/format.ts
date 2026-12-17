@@ -68,6 +68,8 @@ const AUTHORITIES: Record<string, string> = {
   AYUNTAMIENTO: 'Ayuntamiento',
   AYUNTAMIENTO_MADRID: 'Ayuntamiento de Madrid',
   ENTIDADES_GESTION: 'SGAE y entidades de gestión',
+  CONSEJERIA_INDUSTRIA: 'Consejería de Industria',
+  AUTORIDAD_LABORAL: 'Autoridad laboral',
 }
 
 export const authorityLabel = (code: string) => AUTHORITIES[code] ?? code
@@ -83,3 +85,12 @@ export const SCOPE_LABEL: Record<Scope, string> = {
 export const isDated = (o: Obligation) => o.dueDate !== null && o.periodicity !== 'ON_EXPIRY'
 export const isExpiry = (o: Obligation) => o.periodicity === 'ON_EXPIRY'
 export const isOngoing = (o: Obligation) => o.periodicity === 'CONTINUOUS' && o.status !== 'NOT_COVERED'
+
+/** Nombre legible de cada sector pack. */
+export const SECTOR_LABEL: Record<string, string> = {
+  'TALLER-AUTOMOCION': 'Taller de automoción',
+  'REFORMAS-CONSTRUCCION': 'Reformas y construcción',
+  HOSTELERIA: 'Hostelería',
+  'SANIDAD-CLINICAS': 'Clínica sanitaria',
+}
+export const sectorLabel = (code: string) => SECTOR_LABEL[code] ?? code

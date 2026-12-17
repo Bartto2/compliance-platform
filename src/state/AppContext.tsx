@@ -1,49 +1,82 @@
-// Estado global mínimo: usuario, empresas del tenant, empresa activa y sus obligaciones.
+// Estado global: sesión, empresa activa y sus obligaciones.
+// Un cliente solo tiene su empresa. El equipo de la plataforma (platform-admin) ve la cartera de todos
+// los clientes y puede abrir el panel de cualquiera.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { listCompanies, listObligations, USE_MOCKS } from '../api/client'
+import { demoAccounts, type DemoAccount } from '../api/mocks'
 import type { Company, Obligation } from '../api/types'
-import { login, type SessionUser } from '../auth/keycloak'
+import { isPlatformAdmin, keycloakLogin, keycloakLogout, type SessionUser } from '../auth/keycloak'
 
 interface AppState {
   user: SessionUser | null
-  companies: Company[]
+  isAdmin: boolean
+  /** Empresa cuyo panel se está viendo. Para un cliente, siempre la suya. */
   company: Company | null
   obligations: Obligation[]
+  /** Solo administración: todos los clientes y sus obligaciones. */
+  companies: Company[]
+  portfolio: Record<string, Obligation[]>
   loading: boolean
   error: string | null
-  selectCompany: (id: string) => void
+  signInDemo: (email: string, password: string) => boolean
+  signOut: () => void
+  openCompany: (id: string | null) => void
   refresh: () => void
 }
 
 const AppContext = createContext<AppState | null>(null)
+const DEMO_SESSION_KEY = 'aldia-demo-session'
+
+/** Recupera la sesión de la demo tras recargar. El almacenamiento puede no estar disponible (vista previa). */
+function restoreDemoSession(): DemoAccount | null {
+  try {
+    const email = sessionStorage.getItem(DEMO_SESSION_KEY)
+    return demoAccounts.find((a) => a.email === email) ?? null
+  } catch {
+    return null
+  }
+}
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<SessionUser | null>(null)
+  const [account, setAccount] = useState<DemoAccount | SessionUser | null>(USE_MOCKS ? restoreDemoSession() : null)
   const [companies, setCompanies] = useState<Company[]>([])
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [obligations, setObligations] = useState<Obligation[]>([])
-  const [loading, setLoading] = useState(true)
+  const [portfolio, setPortfolio] = useState<Record<string, Obligation[]>>({})
+  const [loading, setLoading] = useState(!USE_MOCKS)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
+  const isAdmin = isPlatformAdmin(account)
 
-  // Arranque: sesión y empresas del tenant.
+  // Con backend real, el login lo hace Keycloak antes de pintar nada.
   useEffect(() => {
-    async function start() {
-      try {
-        setUser(await login(USE_MOCKS))
-        const list = await listCompanies()
-        setCompanies(list)
-        setCompanyId(list[0]?.id ?? null)
-      } catch (e) {
-        setError((e as Error).message)
-      } finally {
-        setLoading(false)
-      }
-    }
-    start()
+    if (USE_MOCKS) return
+    keycloakLogin().then(setAccount).catch((e) => setError((e as Error).message)).finally(() => setLoading(false))
   }, [])
 
-  // Cada vez que cambia la empresa activa (o se pide refrescar), se recalculan sus obligaciones.
+  // Con sesión: empresas visibles. Un cliente entra directo a su empresa; la administración, a la cartera.
+  useEffect(() => {
+    if (!account) return
+    async function load(user: SessionUser) {
+      try {
+        const admin = isPlatformAdmin(user)
+        const list = await listCompanies(admin, (user as DemoAccount).companyId)
+        setCompanies(list)
+        setCompanyId(admin ? null : list[0]?.id ?? null)
+        if (admin) {
+          // Pendiente en el backend: un endpoint de resumen evitaría una llamada por cliente.
+          const all: Record<string, Obligation[]> = {}
+          for (const c of list) all[c.id] = await listObligations(c.id)
+          setPortfolio(all)
+        }
+      } catch (e) {
+        setError((e as Error).message)
+      }
+    }
+    load(account)
+  }, [account])
+
+  // Obligaciones de la empresa abierta.
   useEffect(() => {
     if (!companyId) return
     async function load(id: string) {
@@ -57,14 +90,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     load(companyId)
   }, [companyId, version])
 
+  function signInDemo(email: string, password: string): boolean {
+    const found = demoAccounts.find((a) => a.email === email.trim().toLowerCase() && a.password === password)
+    if (!found) return false
+    try { sessionStorage.setItem(DEMO_SESSION_KEY, found.email) } catch { /* sin almacenamiento: sesión solo en memoria */ }
+    setAccount(found)
+    return true
+  }
+
+  function signOut() {
+    if (!USE_MOCKS) return keycloakLogout()
+    try { sessionStorage.removeItem(DEMO_SESSION_KEY) } catch { /* nada que borrar */ }
+    setAccount(null)
+    setCompanies([])
+    setCompanyId(null)
+    setObligations([])
+  }
+
   const value: AppState = {
-    user,
-    companies,
+    user: account,
+    isAdmin,
     company: companies.find((c) => c.id === companyId) ?? null,
     obligations,
+    companies,
+    portfolio,
     loading,
     error,
-    selectCompany: setCompanyId,
+    signInDemo,
+    signOut,
+    openCompany: setCompanyId,
     refresh: () => setVersion((v) => v + 1),
   }
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

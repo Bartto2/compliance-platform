@@ -1,4 +1,5 @@
-// Autenticación con Keycloak (OIDC + PKCE). En modo mocks no se usa y se simula un usuario.
+// Autenticación. Con backend real, Keycloak muestra su login (OIDC + PKCE) y la app lee los roles del token.
+// En modo demo, la pantalla de login propia (LoginPage) inicia sesión con cuentas de ejemplo.
 import Keycloak from 'keycloak-js'
 
 const keycloak = new Keycloak({
@@ -7,23 +8,28 @@ const keycloak = new Keycloak({
   clientId: import.meta.env.VITE_KEYCLOAK_CLIENT ?? 'compliance-web',
 })
 
+/** Roles del realm "compliance". Coinciden con com.compliance.security.Roles en el backend. */
+export type Role = 'platform-admin' | 'tenant-admin' | 'tenant-user' | 'partner-professional'
+
 export interface SessionUser {
   name: string
   email: string
-  roles: string[]
+  roles: Role[]
 }
 
-const MOCK_USER: SessionUser = { name: 'Lucía Demo', email: 'demo@clinica.test', roles: ['tenant-admin'] }
+export const isPlatformAdmin = (u: SessionUser | null) => !!u?.roles.includes('platform-admin')
+/** Puede cambiar los datos de la empresa: su administrador o el equipo de la plataforma. */
+export const canEditCompany = (u: SessionUser | null) =>
+  !!u && (u.roles.includes('tenant-admin') || u.roles.includes('platform-admin'))
 
-/** Inicia sesión obligatoria. Devuelve el usuario cuando Keycloak ha redirigido de vuelta. */
-export async function login(useMocks: boolean): Promise<SessionUser> {
-  if (useMocks) return MOCK_USER
+/** Login obligatorio contra Keycloak. Devuelve el usuario cuando Keycloak redirige de vuelta. */
+export async function keycloakLogin(): Promise<SessionUser> {
   await keycloak.init({ onLoad: 'login-required', pkceMethod: 'S256', checkLoginIframe: false })
   const token = keycloak.tokenParsed ?? {}
   return {
     name: String(token.name ?? token.preferred_username ?? ''),
     email: String(token.email ?? ''),
-    roles: token.realm_access?.roles ?? [],
+    roles: (token.realm_access?.roles ?? []) as Role[],
   }
 }
 
@@ -33,6 +39,6 @@ export async function getToken(): Promise<string> {
   return keycloak.token ?? ''
 }
 
-export function logout(useMocks: boolean): void {
-  if (!useMocks) keycloak.logout({ redirectUri: window.location.origin })
+export function keycloakLogout(): void {
+  keycloak.logout({ redirectUri: window.location.origin })
 }

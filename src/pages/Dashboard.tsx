@@ -8,7 +8,7 @@ import { useApp } from '../state/AppContext'
 const AGENDA_SIZE = 7
 
 export function Dashboard() {
-  const { user, company, obligations } = useApp()
+  const { user, isAdmin, company, obligations } = useApp()
   if (!company) return null
 
   const open = obligations
@@ -24,8 +24,8 @@ export function Dashboard() {
   return (
     <div className="page">
       <header className="hero">
-        <p className="hero__hello">Hola, {user?.name.split(' ')[0]}. Hoy es {fmt.longDate(today())}.</p>
-        <h1 className="hero__title">{headline(next30.length, overdue.length)}</h1>
+        <p className="hero__hello">{isAdmin ? 'Vista de administración' : `Hola, ${user?.name.split(' ')[0]}`}. Hoy es {fmt.longDate(today())}.</p>
+        <h1 className="hero__title">{headline(next30.length, overdue.length, isAdmin ? company.legalName : null)}</h1>
         <p className="hero__company">{company.legalName}</p>
       </header>
 
@@ -77,10 +77,12 @@ export function Dashboard() {
   )
 }
 
-function headline(soon: number, overdue: number): string {
-  if (overdue > 0) return overdue === 1 ? 'Tienes un plazo vencido.' : `Tienes ${overdue} plazos vencidos.`
+/** Titular del panel. En segunda persona para el cliente; en tercera cuando lo mira la administración. */
+function headline(soon: number, overdue: number, companyName: string | null): string {
+  const who = companyName ? `${companyName} tiene` : 'Tienes'
+  if (overdue > 0) return overdue === 1 ? `${who} un plazo vencido.` : `${who} ${overdue} plazos vencidos.`
   if (soon === 0) return 'Nada vence en los próximos 30 días.'
-  return soon === 1 ? 'Tienes un plazo en los próximos 30 días.' : `Tienes ${soon} plazos en los próximos 30 días.`
+  return soon === 1 ? `${who} un plazo en los próximos 30 días.` : `${who} ${soon} plazos en los próximos 30 días.`
 }
 
 /** Agrupa la agenda por mes: el encabezado del mes es la única división visual. */
