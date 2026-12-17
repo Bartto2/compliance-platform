@@ -1,0 +1,77 @@
+{
+  "realm": "compliance",
+  "displayName": "Compliance Platform",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["es"],
+  "defaultLocale": "es",
+  "roles": {
+    "realm": [
+      { "name": "platform-admin", "description": "Equipo de la plataforma: importa sector packs y ve todos los tenants" },
+      { "name": "tenant-admin", "description": "Administra las empresas de su tenant" },
+      { "name": "tenant-user", "description": "Consulta obligaciones y marca tareas de su tenant" },
+      { "name": "partner-professional", "description": "Gestor, graduado social o técnico asociado que firma trámites" }
+    ]
+  },
+  "groups": [
+    {
+      "name": "Clinica Demo",
+      "attributes": { "tenant_id": ["0b5c8f6e-2f3a-4c1d-9e7a-5d4b3c2a1f00"] }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "compliance-web",
+      "name": "Frontend web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:5173/*" },
+      "protocolMappers": [
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attrs": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "demo@clinica.test",
+      "email": "demo@clinica.test",
+      "firstName": "Lucía",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "demo", "temporary": false }],
+      "realmRoles": ["tenant-admin", "tenant-user"],
+      "groups": ["/Clinica Demo"]
+    },
+    {
+      "username": "admin@plataforma.test",
+      "email": "admin@plataforma.test",
+      "firstName": "Admin",
+      "lastName": "Plataforma",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["platform-admin"]
+    }
+  ]
+}

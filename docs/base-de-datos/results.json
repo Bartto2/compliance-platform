@@ -1,0 +1,38 @@
+[
+  {
+    "modelo": "M1_relacional_normalizado",
+    "carga_s": 0.3,
+    "tamaño": "5208 kB",
+    "Q1_ms": 0.48,
+    "Q2_ms": 0.61,
+    "Q3_ddl_por_atributo": "sí (ALTER TABLE)",
+    "Q4_integridad_versiones": "NO: aceptó una versión solapada"
+  },
+  {
+    "modelo": "M2_relacional_EAV",
+    "carga_s": 1.54,
+    "tamaño": "29 MB",
+    "Q1_ms": 0.52,
+    "Q2_ms": 6.81,
+    "Q3_ddl_por_atributo": "no",
+    "Q4_integridad_versiones": "NO: aceptó una versión solapada"
+  },
+  {
+    "modelo": "M3_hibrido_relacional_jsonb",
+    "carga_s": 0.34,
+    "tamaño": "15 MB",
+    "Q1_ms": 2.41,
+    "Q2_ms": 5.05,
+    "Q3_ddl_por_atributo": "no",
+    "Q4_integridad_versiones": "SÍ: la BD rechaza el solape (EXCLUDE)"
+  },
+  {
+    "modelo": "M4_documental_jsonb",
+    "carga_s": 0.34,
+    "tamaño": "18 MB",
+    "Q1_ms": 1.71,
+    "Q2_ms": 8.07,
+    "Q3_ddl_por_atributo": "no",
+    "Q4_integridad_versiones": "NO: aceptó una versión solapada"
+  }
+]

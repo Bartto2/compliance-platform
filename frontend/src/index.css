@@ -1,0 +1,215 @@
+/* Aldía · sistema visual
+   Idea: el registro administrativo. Papel frío, tinta azul-negra y un único acento violeta,
+   el de los sellos de registro, reservado para lo ya presentado y la acción principal.
+   La jerarquía se marca con filetes y tamaños de letra, no con tarjetas. */
+
+:root {
+  --paper: #f3f5f4;
+  --sheet: #fbfcfb;
+  --ink: #1b2430;
+  --ink-soft: #4a5563;
+  --ink-faint: #7b8794;
+  --rule: #d9dee3;
+  --violet: #4e3aa8;      /* tinta de sello: presentado y acción principal */
+  --amber: #a8620b;       /* plazo cercano */
+  --red: #b42318;         /* vencido */
+  --green: #2f7d4f;       /* al día */
+
+  --font: 'Public Sans Variable', system-ui, sans-serif;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-4: 2.625rem;
+
+  --radius-s: 4px;
+  --radius-m: 8px;
+
+  color-scheme: light;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  font-feature-settings: 'tnum' 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+a { color: var(--violet); text-underline-offset: 3px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+/* ---------- Estructura ---------- */
+.shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.main { min-width: 0; padding: 48px clamp(20px, 5vw, 72px) 80px; max-width: 1180px; }
+.boot { padding: 48px; color: var(--ink-soft); }
+.banner { margin-bottom: 24px; padding: 10px 14px; border-left: 3px solid var(--red); background: var(--sheet); }
+
+.sidebar {
+  min-width: 0;
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: 28px;
+  padding: 28px 20px; border-right: 1px solid var(--rule); background: var(--sheet);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; font-size: var(--step-1); letter-spacing: -0.01em; }
+.switcher { display: grid; gap: 6px; }
+.switcher__label { font-size: var(--step--1); color: var(--ink-faint); }
+/* min-width: 0 evita que el nombre largo de la empresa desborde el lateral. */
+.switcher select { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--paper); }
+.nav { display: grid; gap: 2px; }
+.nav__link { padding: 8px 10px; border-radius: var(--radius-s); color: var(--ink-soft); text-decoration: none; }
+.nav__link:hover { color: var(--ink); background: var(--paper); }
+.nav__link.is-active { color: var(--ink); font-weight: 650; box-shadow: inset 3px 0 0 var(--ink); background: var(--paper); }
+.sidebar__user { margin-top: auto; font-size: var(--step--1); color: var(--ink-soft); }
+.sidebar__name { color: var(--ink); font-weight: 600; }
+.sidebar__demo { margin-top: 8px; color: var(--violet); }
+.link-button { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--violet); cursor: pointer; text-decoration: underline; }
+
+/* ---------- Cabeceras ---------- */
+.page { display: grid; gap: 40px; }
+.hero { display: grid; gap: 10px; max-width: 760px; }
+.hero__hello { color: var(--ink-soft); }
+.hero__hello::first-letter { text-transform: uppercase; }
+.hero__title { font-size: var(--step-4); line-height: 1.08; font-weight: 760; letter-spacing: -0.025em; text-wrap: balance; }
+.hero__company { color: var(--ink-faint); }
+.page__head { display: grid; gap: 8px; max-width: 70ch; }
+.page__head h1 { font-size: var(--step-2); font-weight: 720; letter-spacing: -0.015em; }
+.page__head p { color: var(--ink-soft); }
+
+.notice { display: grid; gap: 10px; padding: 16px 20px; border-left: 3px solid var(--red); background: var(--sheet); max-width: 80ch; }
+.notice strong { font-weight: 650; }
+
+/* ---------- Bloques del panel ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: start; }
+.rail { display: grid; gap: 40px; }
+.block { display: grid; gap: 16px; }
+.block h2 { font-size: var(--step-1); font-weight: 680; }
+.block__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.block__head a { font-size: var(--step--1); }
+
+.month { display: grid; gap: 4px; }
+.month + .month { margin-top: 20px; }
+.month__name { font-size: var(--step--1); font-weight: 600; color: var(--ink-faint); padding-bottom: 6px; border-bottom: 1px solid var(--ink); }
+.month__name::first-letter { text-transform: uppercase; }
+
+.facts { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.facts li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); color: var(--ink-soft); }
+.facts__n { min-width: 2ch; font-size: var(--step-2); font-weight: 720; color: var(--ink); }
+
+.button {
+  display: inline-flex; justify-content: center; padding: 10px 16px;
+  border: 0; border-radius: var(--radius-s); background: var(--violet); color: #fff;
+  font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.button:hover { background: #3f2e8c; }
+
+/* ---------- Fila de obligación ---------- */
+.list { display: grid; }
+.list--wide { max-width: 980px; }
+.row {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 16px; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--rule);
+}
+.row__title { font-weight: 560; line-height: 1.35; }
+.row__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--step--1); color: var(--ink-faint); }
+.row__state { text-align: right; font-size: var(--step--1); }
+.row__due { color: var(--ink-soft); white-space: nowrap; }
+.row__due.is-overdue { color: var(--red); font-weight: 650; }
+.row__hint { color: var(--ink-faint); }
+.row--done .row__title { color: var(--ink-soft); }
+.row--compact { grid-template-columns: minmax(0, 1fr) auto; }
+.row--compact .row__title { font-size: var(--step--1); }
+
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.pill--progress { color: var(--amber); background: #f6ead8; }
+.pill--gap { color: var(--red); background: #f7e1df; }
+
+/* Hoja de taco de calendario: el franjón superior lleva el día de la semana. */
+.leaf {
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: center;
+  width: 52px; border: 1px solid var(--rule); border-radius: var(--radius-s); overflow: hidden; background: var(--sheet);
+  line-height: 1.1;
+}
+.leaf__weekday { width: 100%; padding: 2px 0; text-align: center; font-size: 0.6875rem; font-weight: 650; color: #fff; background: var(--ink); }
+.leaf__day { padding-top: 4px; font-size: 1.375rem; font-weight: 740; letter-spacing: -0.02em; }
+.leaf__month { padding-bottom: 4px; font-size: 0.6875rem; color: var(--ink-soft); }
+.leaf--soon .leaf__weekday { background: var(--amber); }
+.leaf--overdue .leaf__weekday { background: var(--red); }
+.leaf--done { opacity: 0.55; }
+.leaf--empty { height: 0; border: 0; }
+
+/* Sello de registro: el único elemento decorativo de la app. */
+.stamp {
+  display: inline-grid; justify-items: center; padding: 3px 10px 4px;
+  border: 2px solid var(--violet); border-radius: 3px; color: var(--violet);
+  transform: rotate(-4deg); filter: url(#stamp-ink); opacity: 0.88; line-height: 1.15;
+}
+.stamp__word { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.stamp__date { font-size: 0.6875rem; font-weight: 600; }
+
+/* ---------- Calendario anual ---------- */
+.year { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 40px; }
+.year__month { display: grid; align-content: start; gap: 8px; }
+.year__month h2 { font-size: var(--step-0); font-weight: 680; padding-bottom: 6px; border-bottom: 1px solid var(--ink); }
+.year__month h2::first-letter { text-transform: uppercase; }
+.year__month.is-quiet h2 { border-color: var(--rule); color: var(--ink-faint); }
+.year__month li { display: grid; grid-template-columns: 2.25ch 1fr; gap: 12px; padding: 4px 0; font-size: var(--step--1); }
+.year__month li.is-done { color: var(--ink-faint); text-decoration: line-through; }
+.year__day { font-weight: 740; font-size: var(--step-0); text-align: right; }
+.year__what small { display: block; color: var(--ink-faint); }
+.year__empty { font-size: var(--step--1); color: var(--ink-faint); }
+
+/* ---------- Obligaciones ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.toolbar select, .toolbar input { padding: 8px 10px; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); }
+.toolbar input { min-width: 240px; }
+.segmented { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--radius-s); overflow: hidden; background: var(--sheet); }
+.segmented button { padding: 8px 14px; border: 0; background: none; cursor: pointer; color: var(--ink-soft); }
+.segmented button + button { border-left: 1px solid var(--rule); }
+.segmented button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.empty { color: var(--ink-soft); }
+
+/* ---------- Documentos ---------- */
+.docs { display: grid; max-width: 860px; border-top: 1px solid var(--rule); }
+.doc { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.doc__title { font-weight: 600; }
+.doc__when { font-size: var(--step--1); color: var(--ink-soft); }
+.doc.is-urgent .doc__when { color: var(--amber); font-weight: 600; }
+.doc__input { display: grid; gap: 4px; font-size: var(--step--1); color: var(--ink-faint); }
+.doc__input input { padding: 6px 8px; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); }
+
+/* ---------- Formulario ---------- */
+.form { display: grid; gap: 32px; max-width: 620px; }
+.form fieldset { display: grid; gap: 16px; margin: 0; padding: 0; border: 0; }
+.form legend { margin-bottom: 8px; padding-bottom: 6px; width: 100%; font-weight: 680; border-bottom: 1px solid var(--ink); }
+.form label { display: grid; gap: 6px; }
+.form label > span { font-size: var(--step--1); color: var(--ink-soft); }
+.form input, .form select { padding: 9px 10px; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--sheet); }
+.form .check { display: flex; align-items: center; gap: 10px; }
+.form .check > span { font-size: var(--step-0); color: var(--ink); }
+.form .check input { width: 18px; height: 18px; accent-color: var(--violet); }
+.form__actions { display: flex; align-items: center; gap: 16px; color: var(--green); font-size: var(--step--1); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .split { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; gap: 16px; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .nav { grid-auto-flow: column; overflow-x: auto; }
+  .nav__link { white-space: nowrap; }
+  .sidebar__user { display: none; }
+  .main { padding-top: 28px; }
+  .hero__title { font-size: 2rem; }
+  .row { grid-template-columns: 52px 1fr; }
+  .row__state { grid-column: 2; text-align: left; }
+  .doc { flex-direction: column; align-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,75 @@
+# Bares y restaurantes. Segundo vertical (plan B si las clínicas no validan).
+# Ejemplo de pack con reglas municipales: solo Madrid (28079) está cubierto; en el resto de municipios
+# el motor devuelve una obligación NOT_COVERED en lugar de callarse.
+code: HOSTELERIA
+name: Hostelería
+version: 0.1.0
+extendsPacks: [COMMON-ES]
+coveredMunicipalities: ["28079"]
+attributes:
+  tiene_terraza: { type: boolean, label: "Tengo terraza en la vía pública" }
+  pone_musica:   { type: boolean, label: "Pongo música ambiente" }
+
+rules:
+  - code: HOS_APPCC
+    scope: SECTOR
+    authority: CONSEJERIA_SANIDAD
+    title: Plan APPCC y registros diarios de higiene
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Reglamento (CE) 852/2004
+
+  - code: HOS_ALERGENOS
+    scope: SECTOR
+    authority: CONSEJERIA_SANIDAD
+    title: Información de alérgenos en carta
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Reglamento (UE) 1169/2011
+
+  - code: HOS_FORMACION_MANIPULADORES
+    scope: SECTOR
+    authority: CONSEJERIA_SANIDAD
+    title: Formación en higiene alimentaria de la plantilla
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 1 }
+        legalRef: Reglamento (CE) 852/2004, anexo II cap. XII
+
+  - code: HOS_MUSICA_LICENCIA
+    scope: SECTOR
+    authority: ENTIDADES_GESTION
+    title: Licencia de comunicación pública de música
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: { attr: pone_musica, op: eq, value: true }
+        legalRef: RDL 1/1996 (Ley de Propiedad Intelectual)
+
+  - code: MAD_DECLARACION_RESPONSABLE
+    scope: MUNICIPAL
+    authority: AYUNTAMIENTO_MADRID
+    title: Declaración responsable o licencia de actividad
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: ONE_OFF
+        condition: { attr: municipalityCode, op: eq, value: "28079" }
+        legalRef: Ordenanza de Licencias y Declaraciones Responsables Urbanísticas de Madrid
+
+  - code: MAD_TERRAZA
+    scope: MUNICIPAL
+    authority: AYUNTAMIENTO_MADRID
+    title: Renovación de la autorización de terraza
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: ON_EXPIRY
+        condition:
+          all:
+            - { attr: municipalityCode, op: eq, value: "28079" }
+            - { attr: tiene_terraza, op: eq, value: true }
+        legalRef: Ordenanza de Terrazas y Quioscos de Hostelería de Madrid

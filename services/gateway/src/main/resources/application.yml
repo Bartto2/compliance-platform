@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+app:
+  frontend-origins: ${FRONTEND_ORIGINS:http://localhost:5173}
+
+spring:
+  application:
+    name: gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/compliance}
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            # /api/companies/{id}/obligations va a compliance-service; el resto de /api/companies, a company-service.
+            # El orden importa: la ruta más específica va primero.
+            - id: obligations
+              uri: ${COMPLIANCE_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/companies/*/obligations/**
+              filters:
+                - StripPrefix=1
+            - id: sector-packs
+              uri: ${COMPLIANCE_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/admin/sector-packs/**
+              filters:
+                - StripPrefix=1
+            - id: companies
+              uri: ${COMPANY_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/companies/**
+              filters:
+                - StripPrefix=1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

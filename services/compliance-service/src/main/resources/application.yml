@@ -1,0 +1,33 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: compliance-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/compliance_db}
+    username: ${DB_USER:compliance}
+    password: ${DB_PASSWORD:compliance}
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/compliance}
+
+services:
+  company:
+    url: ${COMPANY_SERVICE_URL:http://localhost:8081}
+
+compliance:
+  sector-packs:
+    # Al arrancar se importan todos los YAML de esta carpeta (en Docker se monta en /sector-packs).
+    location: ${SECTOR_PACKS_LOCATION:file:../../sector-packs/*.yaml}
+    load-on-startup: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

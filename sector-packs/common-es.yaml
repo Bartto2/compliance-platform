@@ -1,0 +1,196 @@
+# Obligaciones comunes a cualquier empresa o autónomo en España.
+# Todos los packs sectoriales heredan de este. Revisar cada año con el calendario del contribuyente de la AEAT.
+code: COMMON-ES
+name: Obligaciones comunes (España)
+version: 0.1.0
+extendsPacks: []
+coveredMunicipalities: []
+attributes:
+  iva_exento:          { type: boolean, label: "Mi actividad está exenta de IVA" }
+  ingresos_con_retencion_70: { type: boolean, label: "Más del 70 % de mis ingresos llevan retención de IRPF" }
+  paga_profesionales:  { type: boolean, label: "Pago facturas a profesionales con retención" }
+  local_alquilado:     { type: boolean, label: "Mi local es alquilado" }
+  operaciones_terceros_3005: { type: boolean, label: "Opero más de 3.005,06 € al año con algún cliente o proveedor" }
+
+rules:
+  - code: AEAT_303
+    scope: STATE
+    authority: AEAT
+    title: IVA trimestral (modelo 303)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: QUARTERLY
+        condition: { not: { attr: iva_exento, op: eq, value: true } }
+        schedule: { fromDay: 1, toDay: 20, toDayByMonth: { 1: 30 } }
+        legalRef: Ley 37/1992 del IVA
+
+  - code: AEAT_390
+    scope: STATE
+    authority: AEAT
+    title: Resumen anual de IVA (modelo 390)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: YEARLY
+        condition: { not: { attr: iva_exento, op: eq, value: true } }
+        schedule: { dueMonths: [1], fromDay: 1, toDay: 30 }
+        legalRef: Ley 37/1992 del IVA
+
+  - code: AEAT_130
+    scope: STATE
+    authority: AEAT
+    title: Pago fraccionado de IRPF (modelo 130)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: QUARTERLY
+        condition:
+          all:
+            - { attr: legalForm, op: eq, value: AUTONOMO }
+            - { not: { attr: ingresos_con_retencion_70, op: eq, value: true } }
+        schedule: { fromDay: 1, toDay: 20, toDayByMonth: { 1: 30 } }
+        legalRef: Ley 35/2006 del IRPF, art. 99
+
+  - code: AEAT_111
+    scope: STATE
+    authority: AEAT
+    title: Retenciones de trabajadores y profesionales (modelo 111)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: QUARTERLY
+        condition:
+          any:
+            - { attr: employees, op: gte, value: 1 }
+            - { attr: paga_profesionales, op: eq, value: true }
+        schedule: { fromDay: 1, toDay: 20 }
+        legalRef: RD 439/2007 (Reglamento IRPF)
+
+  - code: AEAT_190
+    scope: STATE
+    authority: AEAT
+    title: Resumen anual de retenciones (modelo 190)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: YEARLY
+        condition:
+          any:
+            - { attr: employees, op: gte, value: 1 }
+            - { attr: paga_profesionales, op: eq, value: true }
+        schedule: { dueMonths: [1], fromDay: 1, toDay: 31 }
+        legalRef: RD 439/2007 (Reglamento IRPF)
+
+  - code: AEAT_115
+    scope: STATE
+    authority: AEAT
+    title: Retenciones del alquiler del local (modelo 115)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: QUARTERLY
+        condition: { attr: local_alquilado, op: eq, value: true }
+        schedule: { fromDay: 1, toDay: 20 }
+        legalRef: RD 439/2007 (Reglamento IRPF)
+
+  - code: AEAT_180
+    scope: STATE
+    authority: AEAT
+    title: Resumen anual de retenciones del alquiler (modelo 180)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: YEARLY
+        condition: { attr: local_alquilado, op: eq, value: true }
+        schedule: { dueMonths: [1], fromDay: 1, toDay: 31 }
+        legalRef: RD 439/2007 (Reglamento IRPF)
+
+  - code: AEAT_347
+    scope: STATE
+    authority: AEAT
+    title: Operaciones con terceros (modelo 347)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: YEARLY
+        condition: { attr: operaciones_terceros_3005, op: eq, value: true }
+        schedule: { dueMonths: [2], fromDay: 1, toDay: 28 }
+        legalRef: RD 1065/2007, arts. 31 a 35
+
+  - code: AEAT_200
+    scope: STATE
+    authority: AEAT
+    title: Impuesto sobre Sociedades (modelo 200)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: YEARLY
+        condition: { attr: legalForm, op: in, value: [SL, SA, COOPERATIVA] }
+        schedule: { dueMonths: [7], fromDay: 1, toDay: 25 }
+        legalRef: Ley 27/2014 del Impuesto sobre Sociedades
+
+  # Solo es obligatorio si el último Impuesto sobre Sociedades salió a pagar: falta ese atributo (pendiente).
+  - code: AEAT_202
+    scope: STATE
+    authority: AEAT
+    title: Pago fraccionado del Impuesto sobre Sociedades (modelo 202)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: YEARLY
+        condition: { attr: legalForm, op: in, value: [SL, SA, COOPERATIVA] }
+        schedule: { dueMonths: [4, 10, 12], fromDay: 1, toDay: 20 }
+        legalRef: Ley 27/2014, art. 40
+
+  - code: RM_DEPOSITO_CUENTAS
+    scope: STATE
+    authority: REGISTRO_MERCANTIL
+    title: Depósito de las cuentas anuales
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: YEARLY
+        condition: { attr: legalForm, op: in, value: [SL, SA] }
+        schedule: { dueMonths: [7], fromDay: 1, toDay: 30 }
+        legalRef: RDL 1/2010 (Ley de Sociedades de Capital), art. 279
+
+  - code: TGSS_SEGUROS_SOCIALES
+    scope: STATE
+    authority: TGSS
+    title: Cotizaciones a la Seguridad Social de la plantilla
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: MONTHLY
+        condition: { attr: employees, op: gte, value: 1 }
+        schedule: { fromDay: 1, toDay: 31 }
+        legalRef: RDL 8/2015 (Ley General de la Seguridad Social)
+
+  - code: LAB_REGISTRO_JORNADA
+    scope: STATE
+    authority: INSPECCION_TRABAJO
+    title: Registro diario de jornada de la plantilla
+    versions:
+      - validFrom: "2019-05-12"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 1 }
+        legalRef: Estatuto de los Trabajadores, art. 34.9
+
+  - code: PRL_EVALUACION_RIESGOS
+    scope: STATE
+    authority: INSPECCION_TRABAJO
+    title: Evaluación de riesgos laborales y plan de prevención
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: { attr: employees, op: gte, value: 1 }
+        legalRef: Ley 31/1995 de Prevención de Riesgos Laborales
+
+  - code: RGPD_REGISTRO_ACTIVIDADES
+    scope: STATE
+    authority: AEPD
+    title: Registro de actividades de tratamiento de datos
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Reglamento (UE) 2016/679, art. 30
+
+  - code: CERT_DIGITAL_RENOVACION
+    scope: INTERNAL
+    authority: FNMT
+    title: Renovación del certificado digital
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: ON_EXPIRY
+        condition: {}
+        legalRef: Ley 6/2020 de servicios electrónicos de confianza

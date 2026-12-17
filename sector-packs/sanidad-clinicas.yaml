@@ -1,0 +1,93 @@
+# Clínicas sanitarias pequeñas: podología, fisioterapia, dental, psicología.
+# Primer vertical de la plataforma. Las autorizaciones dependen de cada comunidad autónoma:
+# cuando una regla cambie por comunidad, se divide con una condición sobre regionCode.
+code: SANIDAD-CLINICAS
+name: Clínicas sanitarias
+version: 0.1.0
+extendsPacks: [COMMON-ES]
+coveredMunicipalities: []
+attributes:
+  tiene_radiologia:            { type: boolean, label: "Tengo equipo de rayos X" }
+  genera_residuos_sanitarios:  { type: boolean, label: "Genero residuos sanitarios (agujas, material biológico)" }
+  profesionales_sanitarios:    { type: integer, label: "Profesionales sanitarios en la clínica" }
+
+rules:
+  - code: SAN_AUTORIZACION_FUNCIONAMIENTO
+    scope: REGIONAL
+    authority: CONSEJERIA_SANIDAD
+    title: Renovación de la autorización sanitaria de funcionamiento
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: ON_EXPIRY
+        condition: {}
+        legalRef: RD 1277/2003 y normativa autonómica
+
+  - code: SAN_RESIDUOS_SANITARIOS
+    scope: REGIONAL
+    authority: CONSEJERIA_MEDIO_AMBIENTE
+    title: Contrato con gestor autorizado y documentos de control de residuos sanitarios
+    versions:
+      - validFrom: "2022-04-10"
+        periodicity: CONTINUOUS
+        condition: { attr: genera_residuos_sanitarios, op: eq, value: true }
+        legalRef: Ley 7/2022 de residuos y suelos contaminados
+
+  - code: SAN_RX_CONTROL_CALIDAD
+    scope: STATE
+    authority: CSN
+    title: Control de calidad periódico del equipo de rayos X
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: ON_EXPIRY
+        condition: { attr: tiene_radiologia, op: eq, value: true }
+        legalRef: RD 1085/2009 y RD 1976/1999
+
+  - code: SAN_SEGURO_RC
+    scope: SECTOR
+    authority: COLEGIO_PROFESIONAL
+    title: Seguro de responsabilidad civil profesional
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: ON_EXPIRY
+        condition: {}
+        legalRef: Ley 44/2003 de ordenación de las profesiones sanitarias, art. 46
+
+  - code: SAN_COLEGIACION
+    scope: SECTOR
+    authority: COLEGIO_PROFESIONAL
+    title: Colegiación en vigor de los profesionales sanitarios
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Ley 2/1974 de Colegios Profesionales
+
+  - code: SAN_HISTORIAS_CLINICAS
+    scope: STATE
+    authority: CONSEJERIA_SANIDAD
+    title: Custodia de historias clínicas (mínimo 5 años desde el alta)
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Ley 41/2002 de autonomía del paciente, art. 17
+
+  - code: SAN_RGPD_DATOS_SALUD
+    scope: STATE
+    authority: AEPD
+    title: Evaluación de impacto y medidas reforzadas para datos de salud
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Reglamento (UE) 2016/679, arts. 9 y 35
+
+  - code: CONSUMO_HOJAS_RECLAMACIONES
+    scope: REGIONAL
+    authority: CONSUMO
+    title: Hojas de reclamaciones y cartel informativo a la vista
+    versions:
+      - validFrom: "2020-01-01"
+        periodicity: CONTINUOUS
+        condition: {}
+        legalRef: Normativa autonómica de consumo
