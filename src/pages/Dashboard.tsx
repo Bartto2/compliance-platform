@@ -1,0 +1,99 @@
+// Panel: responde a "¿qué tengo que hacer y para cuándo?" sin que el usuario tenga que buscar.
+import { Link } from 'react-router-dom'
+import type { Obligation } from '../api/types'
+import { ObligationRow } from '../components/ObligationRow'
+import { daysUntil, fmt, isExpiry, isOngoing, today } from '../lib/format'
+import { useApp } from '../state/AppContext'
+
+const AGENDA_SIZE = 7
+
+export function Dashboard() {
+  const { user, company, obligations } = useApp()
+  if (!company) return null
+
+  const open = obligations
+    .filter((o) => o.status !== 'DONE' && o.dueDate)
+    .sort((a, b) => a.dueDate!.localeCompare(b.dueDate!))
+  const overdue = open.filter((o) => o.status === 'OVERDUE' || daysUntil(o.dueDate!) < 0)
+  const next30 = open.filter((o) => daysUntil(o.dueDate!) >= 0 && daysUntil(o.dueDate!) <= 30)
+  const gaps = obligations.filter((o) => o.status === 'NOT_COVERED')
+  const missingDates = obligations.filter((o) => isExpiry(o) && !o.dueDate)
+  const recentlyDone = obligations.filter((o) => o.status === 'DONE')
+  const agenda = open.filter((o) => daysUntil(o.dueDate!) >= 0 && !overdue.includes(o)).slice(0, AGENDA_SIZE)
+
+  return (
+    <div className="page">
+      <header className="hero">
+        <p className="hero__hello">Hola, {user?.name.split(' ')[0]}. Hoy es {fmt.longDate(today())}.</p>
+        <h1 className="hero__title">{headline(next30.length, overdue.length)}</h1>
+        <p className="hero__company">{company.legalName}</p>
+      </header>
+
+      {(overdue.length > 0 || gaps.length > 0) && (
+        <section className="notice" aria-label="Necesita tu atención">
+          {overdue.map((o) => (
+            <p key={o.ruleCode + o.periodKey}>
+              <strong>{o.title}</strong> venció el {fmt.dayMonth(o.dueDate!)}. Preséntalo cuanto antes para reducir el recargo.
+            </p>
+          ))}
+          {gaps.map((o) => (
+            <p key={o.ruleCode}>
+              <strong>Aún no conocemos las ordenanzas de tu municipio.</strong> Tus licencias y tasas locales no aparecen en el calendario:
+              revísalas con tu ayuntamiento o pídenos que lo añadamos.
+            </p>
+          ))}
+        </section>
+      )}
+
+      <div className="split">
+        <section className="block">
+          <div className="block__head">
+            <h2>Próximos plazos</h2>
+            <Link to="/calendario">Ver el año completo</Link>
+          </div>
+          <MonthGroups items={agenda} />
+        </section>
+
+        <aside className="rail">
+          <section className="block">
+            <h2>Para no perder de vista</h2>
+            <ul className="facts">
+              <li><span className="facts__n">{next30.length}</span> {next30.length === 1 ? 'plazo' : 'plazos'} en 30 días</li>
+              <li><span className="facts__n">{missingDates.length}</span> {missingDates.length === 1 ? 'documento' : 'documentos'} sin fecha de caducidad</li>
+              <li><span className="facts__n">{obligations.filter(isOngoing).length}</span> obligaciones permanentes</li>
+            </ul>
+            {missingDates.length > 0 && <Link className="button" to="/documentos">Añadir fechas de caducidad</Link>}
+          </section>
+
+          {recentlyDone.length > 0 && (
+            <section className="block">
+              <h2>Presentado</h2>
+              <ul className="list">{recentlyDone.map((o) => <ObligationRow key={o.ruleCode + o.periodKey} o={o} compact />)}</ul>
+            </section>
+          )}
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+function headline(soon: number, overdue: number): string {
+  if (overdue > 0) return overdue === 1 ? 'Tienes un plazo vencido.' : `Tienes ${overdue} plazos vencidos.`
+  if (soon === 0) return 'Nada vence en los próximos 30 días.'
+  return soon === 1 ? 'Tienes un plazo en los próximos 30 días.' : `Tienes ${soon} plazos en los próximos 30 días.`
+}
+
+/** Agrupa la agenda por mes: el encabezado del mes es la única división visual. */
+function MonthGroups({ items }: { items: Obligation[] }) {
+  const months = Map.groupBy(items, (o) => o.dueDate!.slice(0, 7))
+  return (
+    <>
+      {[...months].map(([month, rows]) => (
+        <div key={month} className="month">
+          <h3 className="month__name">{fmt.monthYear(month + '-01')}</h3>
+          <ul className="list">{rows.map((o) => <ObligationRow key={o.ruleCode + o.periodKey} o={o} />)}</ul>
+        </div>
+      ))}
+    </>
+  )
+}
