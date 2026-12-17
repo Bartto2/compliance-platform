@@ -81,6 +81,9 @@ flowchart TB
 - **Cliente con reglas propias:** filas en `tenant_rule_override` (desactivar o ajustar) o reglas con `tenant_id`.
 - **Municipio nuevo:** reglas con `scope: MUNICIPAL` y `municipality` en la condición. La cobertura se calcula sola.
 
+## Muchos clientes, un solo código
+Ver `docs/adr/0002-multi-cliente-un-solo-codigo.md`. Cada cliente es un tenant con su configuración (plan, packs, overrides, flags y branding), no una rama ni un repositorio. Un futuro `tenant-service` hará de backoffice para gestionar todos los clientes.
+
 ## Qué no hacemos todavía (y dónde enchufarlo)
 | Necesidad futura | Puerto ya previsto | Adaptador futuro |
 |---|---|---|

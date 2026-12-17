@@ -8,6 +8,7 @@ Plataforma SaaS que quita burocracia a pymes y autónomos en España. El núcleo
 - Primer sector: **clínicas sanitarias pequeñas** (podología, fisioterapia, dental). Hay que validarlo con 10–15 clínicas. Si no funciona, se pasa a hostelería.
 - La plataforma **avisa y prepara**, pero **no presenta nada sin la aprobación del cliente**. Los trámites con firma los ejecuta un profesional asociado (gestor, graduado social o técnico). Los envíos se aprueban con un botón y nunca se guarda el `.pfx` del cliente.
 - Decisión tomada en un consejo de 7 agentes. Resumen en `docs/decisiones/consejo-ideas.md`.
+- **Muchos clientes de muchos sectores con un solo código** (ADR 0002): nada de ramas ni repos por cliente. Lo que cambia por cliente es configuración (sector pack, overrides, plan, flags, branding). Si un cliente necesita lógica distinta: puerto + adaptador activable por tenant, en este mismo repo.
 
 ## Stack (decidido, no cambiar sin un ADR)
 - Java 21 y Spring Boot 3.5.x + Spring Cloud 2025.0.x (ver `docs/adr/0001-version-spring-boot.md`; migrar a Boot 4 después).
@@ -78,10 +79,12 @@ Escrito sin poder compilar Java (Maven Central bloqueado en el entorno de origen
 2. Tests de integración con Testcontainers: `JdbcRuleCatalog` (importar packs dos veces sin duplicar) y `CompanyPersistenceAdapter`.
 3. `docker compose up` + los 3 servicios + frontend con `VITE_USE_MOCKS=false`, de extremo a extremo con Keycloak.
 4. Endpoint `GET /sector-packs/{code}/attributes` (el frontend lo simula en `api/client.ts`) y validar `company.attributes` contra ese esquema.
-5. Tabla `obligation_instance`: persistir estados (DONE, IN_PROGRESS) con db-scheduler y un recálculo diario.
-6. Atributo `is_cuota_positiva` para el modelo 202 y festivos autonómicos y locales.
-7. Fase 2: document-service (fechas de caducidad; hoy el frontend las guarda en memoria), avisos por email y microservicio Python de tramitación asistida.
-8. Migrar a Spring Boot 4 (ADR 0001).
+5. **tenant-service (backoffice)** para `platform-admin`: alta de tenants (empresa, gestoría o colegio y dedicado), plan, packs activos, feature flags y branding en JSONB; crea el grupo en Keycloak. Mueve aquí la tabla `tenant` de company-service. Panel de gestión de todos los clientes en el frontend (ruta `/admin`, solo para el rol `platform-admin`).
+6. Row Level Security por `tenant_id` en las bases de datos de negocio.
+7. Tabla `obligation_instance`: persistir estados (DONE, IN_PROGRESS) con db-scheduler y un recálculo diario.
+8. Atributo `is_cuota_positiva` para el modelo 202 y festivos autonómicos y locales.
+9. Fase 2: document-service (fechas de caducidad; hoy el frontend las guarda en memoria), avisos por email y microservicio Python de tramitación asistida.
+10. Migrar a Spring Boot 4 (ADR 0001).
 
 ## Frontend
 - React + Vite + TS en `frontend/`. Sin librerías de componentes: el diseño es propio (ver comentario en `src/index.css`).
